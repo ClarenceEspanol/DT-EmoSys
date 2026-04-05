@@ -1,0 +1,2095 @@
+/* Global Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    height: 100%;
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden; /* Prevent scrolling */
+}
+
+#bg-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    min-width: 100%;
+    min-height: 100%;
+    object-fit: cover;
+    z-index: -1; /* Push behind other content */
+}
+
+/* Header Section (Title and Logo) */
+.header {
+    display: flex;
+    justify-content: space-between; /* Space between title and profile icon */
+    align-items: center;
+    background-color: none;
+    padding: 15px 30px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Title Styling */
+.title {
+    font-size: 1.8rem;
+    color: white;
+    margin-left: 15px;
+    font-weight: 500;
+    text-shadow: 2px 2px #0000008f;
+    /* Essential for smooth text animation and preventing layout shifts */
+    white-space: nowrap; /* Keep text on a single line */
+    overflow: hidden;    /* Hide content that moves outside the container */
+    height: 1.2em;       /* Set a fixed height to prevent vertical jump (adjust if your font-size differs drastically) */
+    display: flex;       /* Use flexbox to vertically center the span */
+    align-items: center; /* Center the text vertically within the fixed height */
+    max-width: calc(100% - 65px); /* Adjust max-width if needed to prevent text from pushing the logo; 65px for logo width + margin */
+}
+
+.logo {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Logo Styling */
+.logo img {
+    height: 50px;
+}
+
+/* Span inside the title - this is what animates */
+.title span {
+    color: white;
+    font-size: 1em; /* Inherits 1.8rem from .title */
+    display: inline-block; /* Essential for transform properties to work */
+    /* Define the smooth transition for opacity and transform */
+    transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+/* Animation states for the span */
+
+/* State for text that is about to appear (starts hidden, below, ready to slide up) */
+.title span.hidden-start {
+    opacity: 0;
+    transform: translateY(100%); /* Start from below the visible area */
+}
+
+/* State for text that is fully visible and active */
+.title span.active {
+    opacity: 1;
+    transform: translateY(0); /* Normal position */
+}
+
+/* State for text that is fading out (moving up and becoming invisible) */
+.title span.hidden-end {
+    opacity: 0;
+    transform: translateY(-100%); /* Move up and out of view */
+}
+
+/* Profile Icon Container */
+.profile-container {
+    display: flex; /* Arranges children (icons) in a row */
+    justify-items: center;
+    align-items: center; 
+    padding: 5px; 
+    gap: 10px;
+}
+
+.profile-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Styling for both individual icons */
+.report-icon,
+.profile-icon {
+    text-align: center;
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border: none;
+    background: none;
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0;
+    padding: 0;
+    font-size: 2rem;
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+    border-radius: 50%;
+    background-color: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+
+/* Specific color for the report icon */
+.report-icon {
+    color: #FFD700; /* Yellow for the exclamation mark */
+}
+
+/* Specific color for the profile icon */
+.profile-icon {
+    color: #007BFF; /* A blue color for the profile icon, adjust as desired */
+}
+
+
+/* Hover effect for individual icons */
+.report-icon:hover, /* Apply hover to both independently */
+.profile-icon:hover {
+    transform: scale(1.1); /* Slightly increase size on hover */
+    /* Background color and border-radius are already set above, no need to repeat here unless changing on hover */
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Main Container Layout (flexbox) */
+.container {
+    display: flex;
+    height: calc(100vh - 180px); /* Subtract header height and space for emoji buttons */
+    padding: 20px;
+    justify-content: space-between;
+    gap: 20px;
+    width: 90vw;
+}
+
+/* Left Slim Container (Tourist spot images) */
+.side-container.left {
+    width: 10%;
+    background-color: #ffffff; /* White background for containers */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+    overflow-y: auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 30px;
+}
+
+/* Ensuring the image container has a square aspect ratio (1:1) */
+.side-container.left img {
+    width: 90%;
+    height: 90%; /* Ensure image takes up full container height */
+    aspect-ratio: 1/1;
+    object-fit: cover; /* Ensures image maintains aspect ratio */
+    border: 2px solid transparent; /* Default border */
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border 0.3s, box-shadow 0.3s ease; /* Smooth transition for border and shadow */
+    filter: grayscale(100%); /* Start with black & white images */
+}
+
+/* Highlight the selected image */
+.side-container.left img.selected {
+    border: 2px solid #007BFF;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.5);
+    filter: grayscale(0%);
+}
+
+/* Hover effect on image */
+.side-container.left img:hover {
+    border: 2px solid #007BFF; /* Highlight on hover */
+}
+
+/* Style for "See More" Button */
+.see-more-btn {
+    padding: 10px 20px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 1rem;
+    margin-top: 1px; /* Space from the last image */
+    transition: background-color 0.3s;
+    font-family: Poppins;
+}
+
+/* Hover effect on "See More" Button */
+.see-more-btn:hover {
+    background-color: #0056b3;
+}
+
+/* Main Display Container (Image and Info) */
+.main-display {
+    width: 40%;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    border-radius: 30px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Title Above the Image (Centered at the top) */
+.image-title {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+    position: absolute;  /* Position it at the top */
+    top: 15px;  /* Margin from top */
+    left: 50%;
+    transform: translateX(-50%);  /* Center the title horizontally */
+    width: 100%;
+    z-index: 1;
+}
+
+/* Separate Image Container */
+.image-container {
+    width: 100%;
+    height: 80%; /* Set a fixed height for the image container */
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Image inside Image Container */
+.image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Ensures the image fills the container without distortion */
+    display: block;
+    border-radius: 20px;
+}
+
+/* Bottom Information Section inside Main Display */
+.info-bottom {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    padding: 10px;
+    background-color: rgba(255, 255, 255, 1); /* Slightly transparent background */
+}
+
+/* Styling for Info Items (Emoji, Location, Feedbacks, and Info) */
+.info-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center; /* Centers content vertically and horizontally */
+    padding: 10px;
+    border-radius: 10px; /* Default rounded corners */
+    cursor: pointer;
+    /* Comprehensive transition for smooth changes */
+    transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    flex: 1; /* Distributes space evenly */
+    text-align: center;
+    min-width: 60px; /* Ensures a minimum width for items */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Subtle default shadow */
+}
+
+/* Hover effect for ALL info items (selected or not) */
+.info-item:hover {
+    transform: translateY(-3px); /* Lifts the item slightly */
+}
+
+/* Selected state for info items */
+.info-item.selected {
+    background-color: #007BFF; /* Blue background when selected */
+    color: #fff; /* White text for the selected item and its children */
+    border-radius: 15px; /* More rounded corners for selected state */
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4); /* Prominent blue shadow */
+    transform: translateY(0); /* Ensure it's not lifted by default when selected */
+}
+
+/* Hover effect specifically for SELECTED info items */
+.info-item.selected:hover {
+    transform: translateY(-5px); /* Lifts selected item a bit more on hover */
+    box-shadow: 0 6px 20px rgba(0, 123, 255, 0.5); /* Even more prominent shadow on hover */
+    /* Background color remains #007BFF */
+}
+
+/* Specific Info Item Icons and Text (Default State) */
+.info-item .feedbacks-icon,
+.info-item .emoji-icon,
+.info-item .visitors-icon,
+.info-item .info-icon {
+    font-size: 2.2em; /* Larger icons */
+    margin-bottom: 5px;
+    color: #555; /* Default icon color */
+    transition: color 0.3s ease; /* Smooth color transition */
+}
+
+.info-item .feedbacks-count,
+.info-item .reaction-percent,
+.info-item .visitors-count,
+.info-item .extra-info {
+    font-size: 1.3em;
+    font-weight: 600; /* Consistent font weight */
+    color: #007BFF; /* Default text color for counts/percentages/extra-info */
+    transition: color 0.3s ease; /* Smooth color transition */
+}
+
+/* Ensure all text and icons turn white when the parent info-item is selected */
+.info-item.selected .feedbacks-icon,
+.info-item.selected .emoji-icon,
+.info-item.selected .visitors-icon,
+.info-item.selected .info-icon,
+.info-item.selected .feedbacks-count,
+.info-item.selected .reaction-percent,
+.info-item.selected .visitors-count,
+.info-item.selected .extra-info {
+    color: #fff; /* All children turn white when parent is selected */
+}
+
+/* Info Container (on the side) */
+.info-container {
+    width: 40%;
+    background-color: #ffffff;  /* White background for containers */
+    padding: 30px;
+    overflow-y: auto;
+    border-radius: 30px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.info-container h2 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.info-container p {
+    color: #666;
+    line-height: 1.6;
+}
+
+#spot-details-content {
+    /* Basic styling for content within the info section */
+    color: #555;
+    line-height: 1.6;
+}
+
+/* Feedback Item Styling */
+.feedback-item {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    border: 1px solid #eee; /* Light border */
+}
+
+.feedback-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+
+.feedback-profile-pic {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+    border: 2px solid #007BFF; /* Blue border for profile pic */
+}
+
+.feedback-username {
+    font-weight: 600;
+    color: #333;
+    flex-grow: 1; /* Allows username to take available space */
+}
+
+.feedback-reaction-emoji {
+    font-size: 1.8em; /* Larger emoji */
+    margin-left: 10px;
+}
+
+.feedback-message {
+    color: #444;
+    margin-bottom: 10px;
+    white-space: pre-wrap; /* Preserves line breaks from textarea */
+}
+
+.feedback-media-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* Four equal columns */
+    gap: 10px; /* Gap between media items */
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.feedback-media-item {
+    width: 100%; /* Take full width of its grid cell */
+    aspect-ratio: 1 / 1; /* Maintain a 1:1 aspect ratio */
+    object-fit: cover; /* Cover the area, cropping if necessary */
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.feedback-sort-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.feedback-sort-container span {
+    font-weight: 600;
+    color: #333;
+}
+
+.sort-button {
+    background-color: #e0e0e0;
+    color: #555;
+    border: 1px solid #ccc;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.sort-button:hover {
+    background-color: #d0d0d0;
+    border-color: #bbb;
+}
+
+.sort-button.selected {
+    background-color: #007BFF; /* Highlight color for selected button */
+    color: white;
+    border-color: #007BFF;
+    font-weight: 600;
+}
+
+.feedback-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85em;
+    color: #777;
+    border-top: 1px solid #eee; /* Separator line */
+    padding-top: 8px;
+    margin-top: 8px;
+}
+
+.feedback-author-info {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e0e0e0; /* A subtle separator */
+    text-align: center; /* Center the content within this section */
+}
+
+.feedback-author-info .reporting-context {
+    font-size: 0.9em;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.feedback-author-info .author-details {
+    display: flex;
+    align-items: center;
+    justify-content: center; /* Center the profile pic and username */
+    gap: 10px;
+}
+
+.feedback-author-info .profile-pic-small {
+    width: 40px; /* Slightly larger profile pic */
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ddd;
+}
+
+.feedback-author-info .username-display {
+    font-weight: bold;
+    color: #333;
+    font-size: 1.1em;
+}
+
+/* Add this to your CSS file */
+
+.feedback-to-report-details {
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+}
+
+.feedback-to-report-details h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #555;
+    font-size: 1.1em;
+}
+
+.feedback-display-area {
+    display: flex;
+    flex-direction: column; /* Stack emoji, message, timestamp */
+    align-items: flex-start; /* Align content to the left */
+    gap: 8px;
+}
+
+.feedback-reaction-emoji-lg { /* Larger emoji for better visibility in modal */
+    font-size: 2.5em; /* Adjust as needed */
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.feedback-message-preview {
+    font-size: 0.95em;
+    color: #333;
+    margin: 0; /* Remove default paragraph margins */
+    word-wrap: break-word; /* Ensure long words wrap */
+    max-height: 100px; /* Limit height to prevent modal from getting too tall */
+    overflow-y: auto; /* Add scroll if content exceeds max-height */
+    padding-right: 5px; /* Prevent scrollbar from overlapping text */
+}
+
+/* Media Lightbox Modal */
+#media-lightbox-modal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1000; /* Sit on top */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgba(0,0,0,0.8); /* Black w/ opacity */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#media-lightbox-modal .modal-content.media-lightbox-content {
+    background-color: #fefefe;
+    margin: auto; /* Center the modal */
+    padding: 0; /* Remove padding here, adjust inner div for content padding */
+    border: 1px solid #888;
+    width: 90%; /* Semi-fullscreen width */
+    max-width: 900px; /* Max width for larger screens */
+    height: 80%; /* Semi-fullscreen height */
+    max-height: 700px; /* Max height for larger screens */
+    border-radius: 8px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Hide overflow from images/videos */
+}
+
+#media-lightbox-modal .close-btn {
+    color: red; /* White color for close button */
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 35px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 1001; /* Ensure it's above everything */
+    text-shadow: 0 0 5px rgba(0,0,0,0.5); /* Add a slight shadow for visibility */
+}
+
+#media-lightbox-modal .close-btn:hover,
+#media-lightbox-modal .close-btn:focus {
+    color: #aaa;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.media-lightbox-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1; /* Allows it to take up available space */
+    padding: 20px; /* Padding inside the modal content for the media and arrows */
+    gap: 10px; /* Space between arrows and media */
+}
+
+.media-lightbox-display {
+    flex-grow: 1; /* Takes up most space */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden; /* Important to contain media within bounds */
+}
+
+.media-lightbox-display img,
+.media-lightbox-display video {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 5px;
+}
+
+.nav-arrow {
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 15px 10px;
+    cursor: pointer;
+    font-size: 24px;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+    user-select: none; /* Prevent text selection */
+}
+
+.nav-arrow:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.left-arrow {
+    margin-right: 10px;
+}
+
+.right-arrow {
+    margin-left: 10px;
+}
+
+/* Ensure feedback-media-item is clickable if you want to click individual items */
+.feedback-media-item {
+    cursor: pointer;
+}
+
+/* Styles for the close button within the Report Feedback Modal */
+#report-feedback-close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    position: absolute;
+    top: 10px;
+    right: 20px;
+}
+
+#report-feedback-close:hover,
+#report-feedback-close:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Styles for labels within the Report Feedback Form */
+#report-feedback-form label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    color: #34495e;
+    text-align: left;
+}
+
+/* Styles for select and textarea elements within the Report Feedback Form */
+#report-feedback-form select,
+#report-feedback-form textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    border: 1.8px solid #ccc;
+    border-radius: 30px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    font-family: inherit;
+    resize: vertical;
+    box-sizing: border-box;
+    margin-bottom: 1rem;
+}
+
+/* Style for text input within the Report Feedback Form (e.g., for "Other" reason details) */
+#report-feedback-form input[type="text"] {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    border: 1.8px solid #ccc;
+    border-radius: 30px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    font-family: inherit;
+    box-sizing: border-box;
+    margin-bottom: 1rem;
+}
+
+/* Focus styles for form elements in the Report Feedback Form */
+#report-feedback-form select:focus,
+#report-feedback-form textarea:focus,
+#report-feedback-form input[type="text"]:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 6px rgba(52, 152, 219, 0.5);
+}
+
+/* Styles for the submit button in the Report Feedback Modal */
+#submit-feedback-report-btn {
+    margin-top: 1.5rem;
+    padding: 0.8rem 1.5rem;
+    background-color: #e74c3c; /* Red color for report button */
+    color: white;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 3px 8px rgba(231, 76, 60, 0.4);
+}
+
+#submit-feedback-report-btn:hover {
+    background-color: #c0392b; /* Darker red on hover */
+    box-shadow: 0 5px 12px rgba(192, 57, 43, 0.6);
+}
+
+/* Styles for the conditional wrappers specific to the Report Feedback Form */
+#report-feedback-spot-selection-wrapper,
+#report-feedback-text-input-wrapper {
+    margin-bottom: 1rem;
+}
+
+.reported-feedback-display {
+    border: 1px solid #e0e0e0; /* Add a border to visually separate it */
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    background-color: #fcfcfc;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05); /* Subtle shadow */
+}
+
+.report-feedback-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+#report-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+
+}
+
+#reported-feedback-message {
+    text-align: left;
+}
+
+.reported-feedback-footer {
+    width: 100%; /* Ensure footer spans full width */
+    text-align: right; /* Align timestamp to the right */
+    padding-top: 5px;
+    border-top: 1px dashed #eee; /* Subtle separator */
+}
+
+.feedback-timestamp-preview {
+    font-size: 0.8em;
+    color: #888;
+}
+
+.feedback-media-preview-container {
+    display: flex; /* Arrange media items in a row */
+    flex-wrap: wrap; /* Allow items to wrap to the next line */
+    gap: 8px; /* Space between media items */
+    margin-top: 10px;
+    margin-bottom: 10px;
+    max-height: 150px; /* Limit height of media section in modal */
+    overflow-y: auto; /* Add scroll if too many media items */
+    justify-content: center; /* Center media items */
+    padding: 5px;
+    border: 1px dashed #ddd; /* Visual separator */
+    border-radius: 5px;
+    background-color: #f0f0f0;
+}
+
+.feedback-media-preview-container .feedback-media-item {
+    max-width: 100px; /* Max width for individual media items in modal */
+    max-height: 100px; /* Max height for individual media items in modal */
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 0 3px rgba(0,0,0,0.2);
+}
+
+/* Ensure existing .form-group.hidden works */
+.form-group.hidden {
+    display: none;
+}
+
+.report-feedback-btn {
+    background: none; /* Remove default button background */
+    border: none; /* Remove default button border */
+    padding: 0; /* Remove default button padding */
+    cursor: pointer; /* Indicate it's clickable */
+    font-family: inherit; /* Inherit font from parent, or set a specific one */
+    font-size: inherit; /* Inherit font size, or set a specific one */
+    color: #007BFF; /* Blue link color */
+    text-decoration: none; /* No underline by default */
+    font-weight: 500; /* Medium font weight */
+    /* You might want to add some margin if it's too close to the timestamp */
+    margin-left: 10px; /* Example: add some space to its left */
+}
+
+.report-feedback-btn:hover {
+    text-decoration: underline; /* Underline on hover */
+}
+
+.report-feedback-btn:active {
+    color: #0056b3; /* Darker blue when clicked */
+}
+
+/* Styles for Emoji Summary Row */
+.emoji-summary-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 15px 0;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    flex-wrap: wrap; /* Allow wrapping on smaller screens */
+    gap: 10px; /* Space between items */
+}
+
+.emoji-summary-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    background-color: #e6f7ff; /* Light blue background */
+    color: #007BFF;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.emoji-summary-item:hover {
+    background-color: #d0efff;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.emoji-icon-large {
+    font-size: 1.8em; /* Larger emoji in summary */
+    line-height: 1;
+}
+
+.emoji-count {
+    font-size: 1.1em;
+}
+
+/* Styles for Users Grouped by Reaction */
+.users-by-reaction-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* Space between reaction groups */
+}
+
+.reaction-group {
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 15px;
+    background-color: #fdfdfd;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.reaction-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.emoji-icon-small {
+    font-size: 1.5em; /* Smaller emoji in group title */
+    line-height: 1;
+}
+
+.reaction-group-users-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.user-feedback-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.user-profile-pic {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #ccc;
+}
+
+.user-name {
+    font-weight: 500;
+    color: #333;
+    flex-grow: 1;
+}
+
+.view-feedback-btn {
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85em;
+    font-weight: 500;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.view-feedback-btn:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+}
+
+/* Highlighted Feedback Item in the Feedback List */
+.feedback-item.highlighted-feedback {
+    border: 3px solid #FFD700; /* Gold border for highlight */
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6); /* Glowing effect */
+    background-color: #fffacd; /* Light goldenrod background */
+    animation: pulse-highlight 1.5s infinite alternate; /* Subtle pulsing animation */
+}
+
+/* New Styles for Visitors Section */
+.visitors-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; /* Space between visitor items */
+    padding: 10px 0;
+}
+
+.visitor-item {
+    display: flex;
+    align-items: center;
+    background-color: #f0f0f0; /* Light background for each visitor row */
+    padding: 8px 12px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.visitor-profile-pic {
+    width: 35px; /* Smaller profile pic for list */
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+    border: 1px solid #ccc; /* Light border */
+}
+
+.visitor-username {
+    font-weight: 500;
+    color: #333;
+    flex-grow: 1; /* Allows username to take available space */
+}
+
+/* Emoji Button Container (Positioned at the bottom of all containers) */
+.emoji-container {
+    position: fixed; /* Fixed to the bottom of the page */
+    bottom: 10px; /* Space from the bottom */
+    left: 50%; /* Center horizontally */
+    transform: translateX(-50%); /* Adjust horizontal centering */
+    display: flex;
+    gap: 20px;
+    background-color: #ffffff;
+    padding: 15px;
+    border-radius: 30px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Individual Emoji Buttons */
+.emoji-btn {
+    font-size: 2rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+/* Hover effect on emoji buttons */
+.emoji-btn:hover {
+    transform: scale(1.5); /* Increase size on hover */
+}
+
+.hidden {
+  display: none !important;
+}
+
+.spot-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 0 6px rgba(0,0,0,0.1);
+  background-color: #f9f9f9;
+  transition: box-shadow 0.3s ease;
+}
+
+.spot-item:hover {
+  box-shadow: 0 0 12px rgba(0, 123, 255, 0.5);
+}
+
+.spot-thumb {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.add-spot-btn {
+  font-size: 4rem;
+  color: #007BFF;
+  border: 2px dashed #007BFF;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  user-select: none;
+}
+
+
+/* Modal Background */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+/* Hide by default
+.hidden {
+    display: none;
+} */
+
+/* Modal Box */
+.modal-content {
+    position: relative; /* Add this line */
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    width: 500px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* Styling for Search and Filter Controls within Modals (e.g., See More Modal) */
+.modal-content input[type="text"]#spot-search-input,
+.modal-content select#spot-type-filter {
+    padding: 0.75rem 1rem; /* Consistent with other form inputs */
+    font-size: 0.95rem; /* Consistent font size */
+    border: 1.8px solid #ccc; /* Consistent border */
+    border-radius: 30px; /* Consistent rounded corners */
+    transition: border-color 0.3s ease, box-shadow 0.3s ease; /* Smooth transition */
+    font-family: 'Poppins', sans-serif; /* Consistent font family */
+    box-sizing: border-box; /* Ensures padding and border are included in the element's total width/height */
+}
+
+.modal-content input[type="text"]#spot-search-input:focus,
+.modal-content select#spot-type-filter:focus {
+    outline: none;
+    border-color: #3498db; /* Blue highlight on focus */
+    box-shadow: 0 0 6px rgba(52, 152, 219, 0.5); /* Blue shadow on focus */
+}
+
+/* Styling for the label associated with the filter dropdown */
+.modal-content label[for="spot-type-filter"] {
+    font-weight: 600; /* Consistent with other labels */
+    font-size: 0.9rem; /* Consistent with other labels */
+    color: #34495e; /* Consistent label color */
+    white-space: nowrap; /* Prevents text from wrapping */
+    display: flex; /* Use flexbox to vertically align with select */
+    align-items: center; /* Center text vertically */
+}
+
+/* Flex container for search and filter for better alignment */
+.modal-content > div[style*="display: flex"] { /* Targeting the div that holds search/filter inputs */
+    align-items: center; /* Ensures vertical alignment of input, label, and select */
+    gap: 10px; /* Space between elements */
+}
+
+.modal .close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    position: absolute;
+    top: 10px;
+    right: 20px;
+}
+
+.modal .close-button:hover,
+.modal .close-button:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.modal h2 {
+    margin-top: 0;
+    color: #333;
+    font-size: 1.5rem;
+}
+
+.modal blockquote {
+    background-color: #f0f0f0;
+    border-left: 5px solid #ccc;
+    margin: 0 0 15px 0;
+    padding: 10px 15px;
+    font-style: italic;
+    color: #555;
+}
+
+.modal label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.modal textarea {
+    width: calc(100% - 20px); /* Adjust for padding */
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: vertical; /* Allow vertical resizing */
+    font-family: inherit; /* Inherit font from body */
+}
+
+.modal .modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modal .modal-buttons button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.2s ease;
+}
+
+.modal .modal-buttons button#submit-report-btn {
+    background-color: #dc3545; /* Red for report */
+    color: white;
+}
+
+.modal .modal-buttons button#submit-report-btn:hover {
+    background-color: #c82333;
+}
+
+.modal .modal-buttons button#cancel-report-btn {
+    background-color: #6c757d; /* Grey for cancel */
+    color: white;
+}
+
+.modal .modal-buttons button#cancel-report-btn:hover {
+    background-color: #5a6268;
+}
+
+/* Message Box Styles (for success/error inside modal) */
+.message-box {
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 4px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.message-box.info {
+    background-color: #e7f3fe;
+    border: 1px solid #2196F3;
+    color: #2196F3;
+}
+
+.message-box.success {
+    background-color: #d4edda;
+    border: 1px solid #28a745;
+    color: #155724;
+}
+
+.message-box.error {
+    background-color: #f8d7da;
+    border: 1px solid #dc3545;
+    color: #721c24;
+}
+
+/* Close Button (inside modal box) */
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 2rem;
+    color: #333;
+    cursor: pointer;
+}
+
+/* Auth Buttons */
+.auth-btn {
+    padding: 10px 20px;
+    margin: 10px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: Poppins;
+}
+
+.auth-btn:hover {
+    background-color: #0056b3;
+}
+
+.auth-input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif;
+}
+
+.form-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.form-row .half {
+    width: 50%;
+}
+
+.link-text {
+    color: #007BFF;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+/* Modal content box */
+.add-spot-modal-content {
+  background: #fff;
+  width: 50vw;
+  max-height: 90vh;
+  padding: 2rem 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  overflow-y: auto;
+  position: relative;
+  font-family: Poppins;
+  color: #222;
+}
+
+/* Close button */
+.close-btn {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #444;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s ease;
+}
+
+.close-btn:hover {
+  color: #e74c3c;
+}
+
+/* Modal header */
+.add-spot-modal-content h2 {
+  margin: 0 0 1rem 0;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #2c3e50;
+  text-align: center;
+}
+
+/* Form styles */
+#add-spot-form label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+  color: #34495e;
+}
+
+#add-spot-form input[type="text"],
+#add-spot-form input[type="date"],
+#add-spot-form select,
+#add-spot-form textarea {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.95rem;
+  border: 1.8px solid #ccc;
+  border-radius: 30px;
+  transition: border-color 0.3s ease;
+  font-family: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+#add-spot-form input[type="text"]:focus,
+#add-spot-form input[type="date"]:focus,
+#add-spot-form select:focus,
+#add-spot-form textarea:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 6px #85c1e9;
+}
+
+/* Arrange flex row inputs nicely */
+#add-spot-form > div {
+  margin-top: 1rem;
+}
+
+/* Submit button */
+#add-spot-form button[type="submit"] {
+  margin-top: 1.8rem;
+  background-color: #3498db;
+  border: none;
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.6rem 1.3rem;
+  border-radius: 30px;
+  cursor: pointer;
+  width: 100%;
+  transition: background-color 0.3s ease;
+  box-shadow: 0 3px 8px rgba(52, 152, 219, 0.5);
+}
+
+#add-spot-form button[type="submit"]:hover {
+  background-color: #2980b9;
+  box-shadow: 0 5px 12px rgba(41, 128, 185, 0.7);
+}
+
+/* Thumbnail preview container */
+#thumbnail-preview-wrapper {
+  position: relative;
+  max-width: 150px;
+  margin-top: 10px;
+  border: 1.5px solid #ccc;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.12);
+}
+
+/* Preview image */
+#thumbnail-preview {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+/* Remove thumbnail button */
+#remove-thumbnail-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #e74c3c;
+  border: none;
+  color: white;
+  font-weight: 700;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  line-height: 20px;
+  text-align: center;
+  font-size: 18px;
+  transition: background-color 0.2s ease;
+}
+
+#remove-thumbnail-btn:hover {
+  background: #c0392b;
+}
+
+.feedback-modal-content {
+  width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2rem;
+}
+
+.feedback-modal-content textarea {
+  width: 100%;
+  border-radius: 30px;
+  padding: 0.75rem;
+  resize: vertical;
+  border: 1.5px solid #ccc;
+  font-family: inherit;
+}
+
+.feedback-modal-content select {
+  width: 100%;
+  border-radius: 30px;
+  padding: 0.5rem;
+  margin-top: 0.5rem;
+  border: 1.5px solid #ccc;
+  font-family: inherit;
+}
+
+.form-row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 1rem;
+}
+
+.form-row-inline label {
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.form-row-inline select,
+.form-row-inline input[type="file"] {
+  padding: 0.4rem 0.6rem;
+  font-size: 1rem;
+  border-radius: 30px;
+  border: 1.5px solid #ccc;
+  font-family: 'Poppins', sans-serif;
+}
+
+
+.media-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.media-preview-row img,
+.media-preview-row video {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.reaction-selection {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.reaction-btn {
+  font-size: 2rem;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.reaction-btn.selected {
+  transform: scale(1.4);
+  background-color: green;
+  border-radius: 30px;
+  padding: 5px;
+}
+
+.media-preview-container {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.media-item {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.media-item img,
+.media-item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.media-item .remove-media {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #e74c3c;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  text-align: center;
+  line-height: 20px;
+  cursor: pointer;
+  z-index: 1;
+  transition: background-color 0.2s ease;
+}
+
+.media-item .remove-media:hover {
+  background: #c0392b;
+}
+
+/* REPORT MODAL STYLES */
+
+.report-modal-content {
+    background: #fff;
+    width: 500px; /* Consistent width with login/signup modal */
+    max-height: 90vh;
+    padding: 2rem 2.5rem;
+    border-radius: 12px; /* Consistent border-radius */
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); /* Consistent shadow */
+    overflow-y: auto; /* Allow scrolling if content is too long */
+    position: relative;
+    font-family: 'Poppins', sans-serif; /* Consistent font */
+    color: #222;
+    text-align: center; /* Center form elements by default if not flexed */
+}
+
+/* Modal header */
+.report-modal-content h2 {
+    margin: 0 0 1.2rem 0; /* Adjust margin for spacing */
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #2c3e50; /* Consistent heading color */
+}
+
+/* Label styles within the report form */
+#report-form label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem; /* Space between label and input */
+    color: #34495e; /* Consistent label color */
+    text-align: left; /* Align labels to the left */
+}
+
+/* Input, Select, and Textarea styles */
+#report-form select,
+#report-form input[type="text"],
+#report-form textarea {
+    width: 100%;
+    padding: 0.75rem 1rem; /* Adjust padding for better look */
+    font-size: 0.95rem;
+    border: 1.8px solid #ccc; /* Consistent border */
+    border-radius: 30px; /* Consistent rounded corners */
+    transition: border-color 0.3s ease, box-shadow 0.3s ease; /* Smooth transition */
+    font-family: inherit;
+    resize: vertical; /* Allow vertical resizing for textarea */
+    box-sizing: border-box; /* Include padding and border in element's total width and height */
+    margin-bottom: 1rem; /* Space between form elements */
+}
+
+/* Focus styles for inputs */
+#report-form select:focus,
+#report-form input[type="text"]:focus,
+#report-form textarea:focus {
+    outline: none;
+    border-color: #3498db; /* Consistent focus border color */
+    box-shadow: 0 0 6px rgba(52, 152, 219, 0.5); /* Consistent focus shadow */
+}
+
+/* Specific styling for the submit button */
+#report-form button[type="submit"] {
+    margin-top: 1.5rem;
+    padding: 0.8rem 1.5rem;
+    background-color: #e74c3c; /* A distinct color for report button (red for warning/report) */
+    color: white;
+    border: none;
+    border-radius: 30px; /* Consistent rounded button */
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 3px 8px rgba(231, 76, 60, 0.4);
+}
+
+#report-form button[type="submit"]:hover {
+    background-color: #c0392b; /* Darker red on hover */
+    box-shadow: 0 5px 12px rgba(192, 57, 43, 0.6);
+}
+
+/* Styles for the conditional wrappers */
+#report-spot-selection-wrapper,
+#report-text-input-wrapper {
+    /* These inherit input styles, but ensure margin-bottom is set */
+    margin-bottom: 1rem; /* Space them out */
+}
+
+/* User Profile Modal Styles */
+
+.user-profile-modal-content {
+    background-color: #fff;
+    max-width: 800px; /* Adjust as needed */
+    width: 95%; /* Responsive width */
+    padding: 0; /* Sections will have their own padding */
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    text-align: center;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.user-profile-modal-content h2 {
+    color: #2c3e50;
+    margin-bottom: 0;
+    padding: 25px 30px 15px;
+    font-size: 2.2em;
+    border-bottom: 1px solid #eee;
+    text-align: center;
+}
+
+.profile-header {
+    background-color: #f8f9fa;
+    padding: 30px 20px;
+    margin-bottom: 0;
+    border-bottom: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Profile Picture Container and Overlay Buttons */
+.profile-pic-container {
+    position: relative;
+    width: 160px; /* Match profile-pic-large width */
+    height: 160px; /* Match profile-pic-large height */
+    margin: 0 auto 20px;
+}
+
+.profile-pic-large {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid #ffffff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 0; /* Managed by container's margin */
+}
+
+.profile-pic-overlay-btn {
+    position: absolute;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    z-index: 10;
+}
+
+.profile-pic-overlay-btn:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+#remove-profile-pic-btn-overlay {
+    top: 5px;
+    right: 5px;
+    background-color: #dc3545;
+}
+
+#remove-profile-pic-btn-overlay:hover {
+    background-color: #c82333;
+}
+
+#edit-profile-pic-btn-overlay {
+    bottom: 5px;
+    right: 5px;
+    background-color: #007bff;
+}
+
+#edit-profile-pic-btn-overlay:hover {
+    background-color: #0056b3;
+}
+
+
+.profile-header h3 {
+    margin: 0;
+    color: #34495e;
+    font-size: 2.2em;
+    font-weight: 700;
+}
+
+.profile-header span#profile-modal-user-type {
+    color: #7f8c8d;
+    font-size: 1em;
+    font-weight: 500;
+    display: block;
+    margin-top: 0;
+    text-transform: capitalize;
+}
+
+.profile-tabs {
+    display: flex;
+    justify-content: center;
+    background-color: #f2f2f2;
+    padding: 0 20px;
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.profile-tab-btn {
+    background-color: transparent;
+    border: none;
+    padding: 15px 25px;
+    cursor: pointer;
+    font-size: 1.1em;
+    color: #555;
+    transition: all 0.3s ease;
+    border-bottom: 4px solid transparent;
+    font-weight: 600;
+    margin: 0 5px;
+    white-space: nowrap;
+}
+
+.profile-tab-btn:hover {
+    color: #007bff;
+    background-color: #e9ecef;
+}
+
+.profile-tab-btn.selected {
+    color: #007bff;
+    border-bottom: 4px solid #007bff;
+    font-weight: bold;
+    background-color: #fff;
+}
+
+.profile-tab-content {
+    text-align: left;
+    padding: 30px;
+    background-color: #ffffff;
+    flex-grow: 1;
+}
+
+.profile-tab-content h3 {
+    color: #34495e;
+    margin-bottom: 25px;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 12px;
+    font-size: 1.8em;
+    font-weight: 600;
+}
+
+.profile-form-group {
+    margin-bottom: 20px;
+}
+
+.profile-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+    font-size: 1em;
+}
+
+/* Input with Pencil Button Wrapper */
+.input-with-pencil {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ced4da; /* Apply base border here */
+    border-radius: 8px; /* Apply base border-radius here */
+    background-color: #f8f9fa; /* Apply base background here */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.input-with-pencil:focus-within { /* Style the wrapper when any child is focused */
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    background-color: #fff;
+}
+
+/* Base styling for all inputs, selects, textareas within .input-with-pencil */
+.input-with-pencil input,
+.input-with-pencil select,
+.input-with-pencil textarea {
+    flex-grow: 1;
+    border: none; /* Remove individual border */
+    padding: 12px 15px; /* Apply padding here */
+    font-size: 1em; /* Apply font-size here */
+    box-sizing: border-box;
+    background-color: transparent; /* Make background transparent */
+    color: #333;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 0; /* Remove any default margins */
+}
+
+/* Style for readonly/disabled inputs to clearly show they are not editable */
+.input-with-pencil input[readonly],
+.input-with-pencil select[disabled],
+.input-with-pencil textarea[readonly] {
+    background-color: #f0f0f0; /* Slightly different background for disabled */
+    cursor: not-allowed;
+}
+
+/* When input is enabled for editing */
+.input-with-pencil input:not([readonly]),
+.input-with-pencil select:not([disabled]),
+.input-with-pencil textarea:not([readonly]) {
+    background-color: #fff; /* White background when editable */
+    cursor: text; /* Text cursor when editable */
+}
+
+/* Custom arrow for select within .input-with-pencil */
+.input-with-pencil select {
+    background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M287%2C197.398L146.2%2C56.6C142.1%2C52.5%2C135.9%2C52.5%2C131.8%2C56.6L13.4%2C197.398c-4.1%2C4.1-4.1%2C10.7%2C0%2C14.8c4.1%2C4.1%2C10.7%2C4.1%2C14.8%2C0l118.8-118.7l118.8%2C118.7c4.1%2C4.1%2C10.7%2C4.1%2C14.8%2C0c4.1-4.1%2C4.1-10.7%2C0-14.8L287%2C197.398z%22%2F%3E%3C%2Fsvg%3E');
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 10px;
+    padding-right: 35px; /* Make space for the arrow */
+}
+
+
+.edit-field-btn {
+    background: none;
+    border: none;
+    color: #007bff;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 5px;
+    margin-right: 5px; /* Adjusted margin to be inside the input-with-pencil padding */
+    transition: color 0.2s ease;
+    flex-shrink: 0; /* Prevent button from shrinking */
+}
+
+.edit-field-btn:hover {
+    color: #0056b3;
+}
+
+/* Hidden file input for programmatically triggering file selection */
+/* The #edit-profile-pic and #remove-edit-pic-btn are now hidden and controlled by JS */
+.profile-form-group #edit-profile-pic,
+.profile-form-group #remove-edit-pic-btn {
+    display: none !important; /* Ensure they are always hidden */
+}
+
+
+/* New styles for side-by-side form fields */
+.profile-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.profile-form-row .profile-form-group {
+    flex: 1 1 calc(50% - 10px);
+    margin-bottom: 0;
+}
+
+/* Specific adjustments for three-column layout (Barangay, Municipality, Province) */
+.profile-form-row.three-columns .profile-form-group {
+    flex: 1 1 calc(33.333% - 13.333px);
+}
+
+/* Ensure inputs/selects/spans still take full width of their flex item */
+/* Ensure inputs/selects/textareas inside .profile-form-group (that are NOT in .input-with-pencil) take full width and have base styling */
+.profile-form-group input,
+.profile-form-group select,
+.profile-form-group textarea {
+    font-family: Poppins;
+    width: 100%;
+    padding: 12px 15px; /* Consistent padding */
+    border: 1px solid #ced4da; /* Default border */
+    border-radius: 8px; /* Default rounded corners */
+    box-sizing: border-box; /* Ensures padding and border are included in the width */
+    font-size: 1em; /* Consistent font size */
+    color: #333; /* Default text color */
+    background-color: #fff; /* Default background */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease; /* Smooth transition for focus */
+}
+
+/* Add focus state for these general inputs */
+.profile-form-group input:focus,
+.profile-form-group select:focus,
+.profile-form-group textarea:focus {
+    outline: none; /* Remove default browser outline */
+    border-color: #80bdff; /* Blue border on focus */
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Blue shadow on focus */
+}
+
+
+#save-changes-btn {
+    width: 100%;
+    padding: 15px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1em;
+    margin-top: 30px;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+    background-color: #007bff;
+    color: white;
+    font-weight: 600;
+}
+
+#save-changes-btn:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+}
+
+/* Disabled state for Save Changes button */
+#save-changes-btn:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+
+
+/* Security Tab buttons */
+.profile-security-tab .auth-btn {
+    margin-bottom: 20px;
+    margin-top: 25px;
+}
+
+.profile-security-tab hr {
+    border: none;
+    border-top: 1px solid #e9ecef;
+    margin: 30px 0;
+}
+
+.profile-security-tab h3:last-of-type {
+    margin-top: 30px;
+}
+
+/* Account management buttons (Log Out, Delete Account) */
+.profile-security-tab > .buttons-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.danger-btn {
+    flex-grow: 1;
+    padding: 15px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+    background-color: #dc3545;
+    color: white;
+    font-weight: 600;
+    margin-left: 0;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.danger-btn:hover {
+    background-color: #c82333;
+    transform: translateY(-1px);
+}
+
+/* Specific style for logout button if it's meant to be grey */
+#logout-btn {
+    background-color: #6c757d; /* Grey */
+}
+#logout-btn:hover {
+    background-color: #5a6268;
+}
+
+/* User Stats specific styles */
+#profile-stats-tab p {
+    margin-bottom: 12px;
+    font-size: 1.1em;
+    color: #333;
+    line-height: 1.6;
+}
+
+#profile-stats-tab strong {
+    color: #007bff;
+    font-weight: 700;
+}
+
+#profile-stats-tab h4 {
+    color: #34495e;
+    margin-top: 30px;
+    margin-bottom: 15px;
+    font-size: 1.4em;
+    font-weight: 600;
+}
+
+.profile-emoji-breakdown-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    justify-content: center;
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px dashed #cfd8dc;
+    border-radius: 10px;
+    background-color: #fefefe;
+}
+
+.profile-emoji-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 80px;
+}
+
+.profile-emoji-item span.emoji-icon {
+    font-size: 3em;
+    margin-bottom: 8px;
+}
+
+.profile-emoji-item span.emoji-count {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #007bff;
+}

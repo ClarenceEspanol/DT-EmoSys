@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DT-EmoSys - Daet Tourism Feedback System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Extra static-mode styles */
+        .demo-badge {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            z-index: 9999;
+            box-shadow: 0 2px 10px rgba(255,107,53,0.4);
+            letter-spacing: 0.5px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #333;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 9998;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .feedback-list { display: flex; flex-direction: column; gap: 12px; padding: 5px 0; }
+        .visitors-list { display: flex; flex-direction: column; gap: 10px; padding: 5px 0; }
+        .visitor-item { display: flex; align-items: center; gap: 10px; background: #f8f9fa; padding: 8px 12px; border-radius: 8px; }
+        .visitor-profile-pic { width:35px; height:35px; border-radius:50%; object-fit:cover; border:1px solid #ccc; }
+        .visitor-username { font-weight:500; color:#333; }
+        .emoji-summary-row { display:flex; justify-content:space-around; flex-wrap:wrap; gap:8px; padding:12px 0; border-bottom:1px solid #eee; margin-bottom:12px; }
+        .emoji-summary-item { display:flex; align-items:center; gap:5px; padding:6px 12px; border-radius:20px; background:#e6f7ff; color:#007BFF; font-weight:600; font-size:0.9rem; }
+        .spot-info-block { margin-bottom: 14px; }
+        .spot-info-block strong { color: #444; font-size: 0.85rem; display: block; margin-bottom: 2px; }
+        .spot-info-block p { color: #666; font-size: 0.9rem; line-height: 1.5; margin: 0; }
+        #info-title { font-size: 1.3rem; margin-bottom: 15px; color: #222; }
+        .section-heading { font-size: 1rem; font-weight: 600; color: #333; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+<div class="demo-badge">📸 Demo / Static Preview Mode</div>
+<div class="toast" id="toast"></div>
+
+<!-- Background Video -->
+<video autoplay muted loop id="bg-video">
+    <source src="media/bg.mp4" type="video/mp4">
+</video>
+
+<!-- Header -->
+<header class="header">
+    <div class="logo" id="logo-hover-area">
+        <a href="index.html">
+            <img src="media/logo.png" alt="Logo" height="50" onerror="this.style.display='none'">
+        </a>
+        <h1 class="title">
+            <span id="dynamicTitle" data-initial-title="DT-EmoSys">DT-EmoSys</span>
+        </h1>
+    </div>
+    <div class="profile-container">
+        <div class="report-icon" id="report-icon" title="Submit a Report">⚠️</div>
+        <div class="profile-icon" id="profile-icon" title="User Profile">👤</div>
+    </div>
+</header>
+
+<div class="content">
+    <div class="container">
+        <!-- Left sidebar: spot thumbnails -->
+        <div class="side-container left" id="sidebar">
+            <button class="see-more-btn" id="see-more-btn">See More</button>
+        </div>
+
+        <!-- Main display -->
+        <div class="main-display">
+            <div id="image-title" class="image-title" data-spot-name="Bagasbas Beach">Bagasbas Beach</div>
+            <div class="image-container">
+                <img id="main-display-img" src="uploads/spots/13_bagasbas-beach.jpg" alt="Selected Spot">
+            </div>
+            <div class="info-bottom">
+                <div class="info-item selected" data-section="feedback">
+                    <div class="feedbacks-icon">💬</div>
+                    <div class="feedbacks-count">24</div>
+                </div>
+                <div class="info-item" data-section="emoji">
+                    <div class="emoji-icon">😃</div>
+                    <div class="reaction-percent">68%</div>
+                </div>
+                <div class="info-item" data-section="location">
+                    <div class="visitors-icon">📍</div>
+                    <div class="visitors-count">112</div>
+                </div>
+                <div class="info-item" data-section="info">
+                    <div class="info-icon">ℹ️</div>
+                    <div class="extra-info">Info</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info panel -->
+        <div class="info-container" id="info-panel">
+            <h2 id="info-title">Feedback</h2>
+            <div id="info-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Emoji reaction buttons -->
+<div class="emoji-container">
+    <div class="emoji-btn" title="Happy" data-reaction="Happy">😃</div>
+    <div class="emoji-btn" title="Smile" data-reaction="Smile">🙂</div>
+    <div class="emoji-btn" title="Neutral" data-reaction="Neutral">😐</div>
+    <div class="emoji-btn" title="Snub" data-reaction="Snub">😒</div>
+    <div class="emoji-btn" title="Angry" data-reaction="Angry">😡</div>
+</div>
+
+<!-- ============ MODALS ============ -->
+
+<!-- Auth Modal -->
+<div id="auth-modal" class="modal hidden">
+    <div class="modal-content">
+        <div id="login-form">
+            <h2>Welcome to DT-EmoSys</h2>
+            <p style="color:#666; margin-bottom:15px;">Please enter your credentials to log in.</p>
+            <form id="login-actual-form" onsubmit="handleLogin(event)">
+                <input type="email" placeholder="Email Address" required class="auth-input">
+                <input type="password" placeholder="Password" required class="auth-input">
+                <button type="submit" class="auth-btn" id="login-btn">Login</button>
+            </form>
+            <p>Don't have an account? <span id="signup-link" class="link-text">Sign Up</span></p>
+        </div>
+        <div id="signup-form" class="hidden">
+            <h2>Create an Account</h2>
+            <form id="signup-actual-form" onsubmit="handleSignup(event)">
+                <div class="form-row">
+                    <input type="text" placeholder="First Name" required class="auth-input half">
+                    <input type="text" placeholder="Last Name" required class="auth-input half">
+                </div>
+                <div class="form-row">
+                    <input type="email" placeholder="Email Address" required class="auth-input half">
+                    <input type="text" placeholder="Mobile Number" class="auth-input half">
+                </div>
+                <div class="form-row">
+                    <input type="password" placeholder="Enter Password" required class="auth-input half">
+                    <input type="password" placeholder="Confirm Password" required class="auth-input half">
+                </div>
+                <select class="auth-input" required>
+                    <option value="" hidden>Select User Type</option>
+                    <option value="local_tourist">Local Tourist</option>
+                    <option value="foreign_tourist">Foreign Tourist</option>
+                    <option value="resident">Resident</option>
+                </select>
+                <button type="submit" class="auth-btn" style="margin-top:15px;">Sign Up</button>
+            </form>
+            <p style="margin-top:15px;">Already have an account? <span id="login-link" class="link-text">Click here</span></p>
+        </div>
+    </div>
+</div>
+
+<!-- See More Modal -->
+<div id="see-more-modal" class="modal hidden">
+    <div class="modal-content" style="width:1000px; max-height:80vh; overflow-y:auto; padding:20px;">
+        <span class="close-btn-see-more" id="see-more-close" style="cursor:pointer; font-size:1.5rem; float:right;">&times;</span>
+        <h2>All Tourist Spots</h2>
+        <div style="margin-bottom:20px; display:flex; gap:10px; align-items:center;">
+            <input type="text" id="spot-search-input" placeholder="Search spot name..." style="padding:8px; flex-grow:1; border-radius:20px; border:1px solid #ccc;">
+            <label for="spot-type-filter" style="white-space:nowrap;">Spot Type:</label>
+            <select id="spot-type-filter" style="padding:8px; border-radius:20px; border:1px solid #ccc;">
+                <option value="">All Types</option>
+                <option value="Tourist Spot">Tourist Spot</option>
+                <option value="Accommodation">Accommodation</option>
+                <option value="Restaurant">Restaurant</option>
+            </select>
+        </div>
+        <div id="spots-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:15px; margin-top:20px;">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div id="feedback-modal" class="modal hidden">
+    <div class="modal-content feedback-modal-content">
+        <span class="close-btn" id="feedback-close">&times;</span>
+        <h2>Leave Your Feedback</h2>
+        <form id="feedback-form" onsubmit="handleFeedbackSubmit(event)">
+            <label for="feedback-text">Write your feedback here:</label>
+            <textarea id="feedback-text" rows="4" required placeholder="Share your experience..." style="width:100%; border-radius:12px; padding:10px; border:1px solid #ccc; font-family:Poppins; margin-top:6px;"></textarea>
+            <div class="form-row-inline">
+                <select id="spot-select" style="border-radius:20px; border:1px solid #ccc; padding:6px 12px; font-family:Poppins;">
+                    <option value="Bagasbas Beach">Bagasbas Beach</option>
+                    <option value="Jose Rizal's First Monument">Jose Rizal's First Monument</option>
+                    <option value="Parroquia de San Juan Bautista">Parroquia de San Juan Bautista</option>
+                    <option value="Pineapple Resort">Pineapple Resort</option>
+                    <option value="Nathaniel Hotel">Nathaniel Hotel</option>
+                    <option value="Chef Tiu's Signature">Chef Tiu's Signature</option>
+                </select>
+            </div>
+            <div class="reaction-selection" id="feedback-reaction-row">
+                <div class="reaction-btn" data-reaction="Happy">😃</div>
+                <div class="reaction-btn" data-reaction="Smile">🙂</div>
+                <div class="reaction-btn" data-reaction="Neutral">😐</div>
+                <div class="reaction-btn" data-reaction="Snub">😒</div>
+                <div class="reaction-btn" data-reaction="Angry">😡</div>
+            </div>
+            <button type="submit" class="auth-btn" style="margin-top:20px;">Submit Feedback</button>
+        </form>
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div id="report-modal" class="modal hidden">
+    <div class="modal-content report-modal-content">
+        <span class="close-btn" id="report-close">&times;</span>
+        <h2>Submit a Report</h2>
+        <form id="report-form" onsubmit="handleReportSubmit(event)">
+            <label>Who are you reporting?</label>
+            <select required style="width:100%; padding:0.75rem; margin-bottom:1rem; border:1px solid #ccc; border-radius:30px; font-family:Poppins;">
+                <option value="" hidden>Select Report Category</option>
+                <option value="Tourist Spot">Tourist Spot</option>
+                <option value="Accommodation">Accommodation</option>
+                <option value="Restaurant">Restaurant</option>
+                <option value="Tour Guide">Tour Guide</option>
+                <option value="System">System</option>
+                <option value="Other">Other</option>
+            </select>
+            <label>Describe the Problem:</label>
+            <textarea rows="5" required placeholder="Please provide details about the issue..." style="width:100%; padding:0.5rem; border:1px solid #ccc; border-radius:12px; font-family:Poppins;"></textarea>
+            <button type="submit" style="margin-top:1.5rem; padding:0.8rem 1.5rem; background-color:#dc3545; color:white; border:none; border-radius:30px; cursor:pointer; font-family:Poppins;">Submit Report</button>
+        </form>
+    </div>
+</div>
+
+<!-- User Profile Modal -->
+<div id="user-profile-modal" class="modal hidden">
+    <div class="modal-content user-profile-modal-content">
+        <span class="close-btn" id="user-profile-close-btn">&times;</span>
+        <h2>User Profile</h2>
+        <div class="profile-header">
+            <div class="profile-pic-container">
+                <img id="profile-modal-pic" src="media/default-profile.jpg" alt="Profile Picture" class="profile-pic-large">
+            </div>
+            <h3 id="profile-modal-name">Juan dela Cruz</h3>
+            <span id="profile-modal-user-type">Local Tourist</span>
+        </div>
+        <div class="profile-tabs">
+            <button class="profile-tab-btn selected" data-tab="details">Details</button>
+            <button class="profile-tab-btn" data-tab="stats">Statistics</button>
+            <button class="profile-tab-btn" data-tab="security">Security</button>
+        </div>
+        <div id="profile-details-tab" class="profile-tab-content">
+            <h3>Personal Information</h3>
+            <div class="profile-form-row">
+                <div class="profile-form-group">
+                    <label>First Name:</label>
+                    <div class="input-with-pencil"><input type="text" value="Juan" readonly></div>
+                </div>
+                <div class="profile-form-group">
+                    <label>Last Name:</label>
+                    <div class="input-with-pencil"><input type="text" value="dela Cruz" readonly></div>
+                </div>
+            </div>
+            <div class="profile-form-row">
+                <div class="profile-form-group">
+                    <label>Email:</label>
+                    <div class="input-with-pencil"><input type="email" value="juan@example.com" readonly disabled></div>
+                </div>
+                <div class="profile-form-group">
+                    <label>Phone Number:</label>
+                    <div class="input-with-pencil"><input type="text" value="+63 912 345 6789" readonly></div>
+                </div>
+            </div>
+            <div class="profile-form-row">
+                <div class="profile-form-group">
+                    <label>Barangay:</label>
+                    <div class="input-with-pencil"><input type="text" value="Bagasbas" readonly></div>
+                </div>
+                <div class="profile-form-group">
+                    <label>Municipality:</label>
+                    <div class="input-with-pencil"><input type="text" value="Daet" readonly></div>
+                </div>
+            </div>
+            <button class="auth-btn" disabled style="margin-top:20px; width:100%; opacity:0.5; cursor:not-allowed;">Save Changes</button>
+        </div>
+        <div id="profile-stats-tab" class="profile-tab-content hidden">
+            <h3>Your Activity Overview</h3>
+            <p><strong>Account Created:</strong> January 15, 2025</p>
+            <p><strong>Total Feedback Submitted:</strong> 7</p>
+            <p><strong>Most Feedback Given To:</strong> Bagasbas Beach</p>
+            <h4>Emoji Breakdown:</h4>
+            <div class="profile-emoji-breakdown-container">
+                <div class="profile-emoji-item"><span class="emoji-icon" style="font-size:2em;">😃</span><span class="emoji-count" style="font-weight:bold;color:#007BFF;">4</span></div>
+                <div class="profile-emoji-item"><span class="emoji-icon" style="font-size:2em;">🙂</span><span class="emoji-count" style="font-weight:bold;color:#007BFF;">2</span></div>
+                <div class="profile-emoji-item"><span class="emoji-icon" style="font-size:2em;">😐</span><span class="emoji-count" style="font-weight:bold;color:#007BFF;">1</span></div>
+            </div>
+        </div>
+        <div id="profile-security-tab" class="profile-tab-content hidden">
+            <h3>Account Management</h3>
+            <button class="danger-btn" onclick="showToast('Demo mode: logout disabled')">Log Out</button>
+            <button class="danger-btn" onclick="showToast('Demo mode: delete disabled')" style="margin-top:8px;">Delete Account</button>
+            <hr style="margin:20px 0; border:none; border-top:1px solid #eee;">
+            <h3>Change Password</h3>
+            <div class="profile-form-group"><label>Current Password:</label><input type="password" class="auth-input" placeholder="••••••••"></div>
+            <div class="profile-form-group"><label>New Password:</label><input type="password" class="auth-input" placeholder="••••••••"></div>
+            <div class="profile-form-group"><label>Confirm New Password:</label><input type="password" class="auth-input" placeholder="••••••••"></div>
+            <button class="auth-btn" onclick="showToast('Demo mode: changes not saved')">Change Password</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Spot Modal -->
+<div id="add-spot-modal" class="modal hidden">
+    <div class="add-spot-modal-content">
+        <span id="add-spot-close" class="close-btn">&times;</span>
+        <h2>Add Tourist Spot</h2>
+        <form id="add-spot-form" onsubmit="handleAddSpot(event)">
+            <label>Name of the Tourist Spot:<br>
+                <input type="text" name="name" required style="width:100%; margin-top:6px; padding:8px 14px; border-radius:30px; border:1.8px solid #ccc; font-family:Poppins;">
+            </label>
+            <div style="display:flex; gap:1rem; margin-top:1rem;">
+                <label style="flex:1;">Barangay:<br>
+                    <select name="barangay" required style="width:100%; margin-top:6px; padding:8px 14px; border-radius:30px; border:1.8px solid #ccc; font-family:Poppins;">
+                        <option value="" hidden>Select Barangay</option>
+                        <option>Bagasbas</option><option>Alawihao</option><option>Awitan</option>
+                        <option>Barangay I</option><option>Barangay VI</option><option>Bibirao</option>
+                    </select>
+                </label>
+                <label style="flex:2;">Street / Purok:<br>
+                    <input type="text" name="street" placeholder="Street or Purok" required style="width:100%; margin-top:6px; padding:8px 14px; border-radius:30px; border:1.8px solid #ccc; font-family:Poppins;">
+                </label>
+            </div>
+            <label style="margin-top:1rem; display:block;">Spot Type:<br>
+                <select name="spot_type" required style="width:100%; margin-top:6px; padding:8px 14px; border-radius:30px; border:1.8px solid #ccc; font-family:Poppins;">
+                    <option value="" hidden>Select Type</option>
+                    <option>Tourist Spot</option><option>Accommodation</option>
+                    <option>Restaurant</option><option>Transportation</option><option>Other</option>
+                </select>
+            </label>
+            <label style="margin-top:1rem; display:block;">Highlights:<br>
+                <textarea name="highlights" rows="3" required style="width:100%; margin-top:6px; padding:8px 14px; border-radius:12px; border:1.8px solid #ccc; font-family:Poppins;"></textarea>
+            </label>
+            <label style="margin-top:1rem; display:block;">Activities:<br>
+                <textarea name="activities" rows="3" required style="width:100%; margin-top:6px; padding:8px 14px; border-radius:12px; border:1.8px solid #ccc; font-family:Poppins;"></textarea>
+            </label>
+            <button type="submit" style="margin-top:1.5rem; width:100%; padding:0.75rem; background:#3498db; color:white; border:none; border-radius:30px; font-family:Poppins; font-size:1rem; cursor:pointer;">Add Spot</button>
+        </form>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// MOCK DATA — replaces all PHP/MySQL calls
+// ============================================================
+const spots = [
+    {
+        id: 1, name: "Bagasbas Beach", barangay: "Bagasbas", street: "Bagasbas Road",
+        type: "Tourist Spot", thumb: "uploads/spots/13_bagasbas-beach.jpg",
+        highlights: "Famous for its strong waves ideal for surfing. Long stretch of dark sand beach with coconut trees lining the shore.",
+        activities: "Surfing, swimming, beach volleyball, picnics, sunset watching.",
+        dateEstablished: "Known since early 1900s",
+        feedbackCount: 24, visitorCount: 112,
+        reactions: { Happy: 12, Smile: 6, Neutral: 3, Snub: 2, Angry: 1 },
+        feedbacks: [
+            { user: "Maria Santos", emoji: "😃", msg: "Absolutely beautiful beach! The waves are perfect for surfing beginners. Will definitely come back!", time: "2 days ago", pic: "" },
+            { user: "Jose Reyes", emoji: "🙂", msg: "Nice beach overall. It was a bit crowded when we visited but still enjoyable.", time: "1 week ago", pic: "" },
+            { user: "Ana Gomez", emoji: "😃", msg: "Loved the vibe here. The local vendors are friendly and the food stalls have great seafood.", time: "2 weeks ago", pic: "" },
+        ],
+        visitors: ["Maria Santos", "Jose Reyes", "Ana Gomez", "Carlos Lim", "Rosa Dela Cruz"]
+    },
+    {
+        id: 2, name: "Jose Rizal's First Monument", barangay: "Barangay I", street: "Plaza Rizal",
+        type: "Tourist Spot", thumb: "uploads/spots/14_jose-rizals-first-monument.jpg",
+        highlights: "A historical landmark featuring the first monument erected in honor of Jose Rizal, the Philippine national hero.",
+        activities: "Historical sightseeing, photography, educational visits.",
+        dateEstablished: "1898",
+        feedbackCount: 18, visitorCount: 87,
+        reactions: { Happy: 10, Smile: 5, Neutral: 2, Snub: 1, Angry: 0 },
+        feedbacks: [
+            { user: "Roberto Cruz", emoji: "😃", msg: "A must-visit for anyone interested in Philippine history. Very well maintained!", time: "3 days ago", pic: "" },
+            { user: "Lisa Tan", emoji: "🙂", msg: "Great historical site. The location in the town plaza makes it easily accessible.", time: "5 days ago", pic: "" },
+        ],
+        visitors: ["Roberto Cruz", "Lisa Tan", "Miguel Abad", "Elena Flores"]
+    },
+    {
+        id: 3, name: "Parroquia de San Juan Bautista", barangay: "Barangay VI", street: "Rizal Street",
+        type: "Tourist Spot", thumb: "uploads/spots/15_parroquia-de-san-juan-bautista.jpg",
+        highlights: "A centuries-old Catholic church dedicated to St. John the Baptist. One of the oldest churches in Camarines Norte.",
+        activities: "Church visit, prayer, historical appreciation, photography.",
+        dateEstablished: "1686",
+        feedbackCount: 15, visitorCount: 94,
+        reactions: { Happy: 9, Smile: 4, Neutral: 1, Snub: 1, Angry: 0 },
+        feedbacks: [
+            { user: "Father Marco", emoji: "😃", msg: "A beautiful and serene place of worship. The architecture is stunning.", time: "1 week ago", pic: "" },
+            { user: "Celia Vega", emoji: "😃", msg: "Very peaceful and spiritual. Perfect for reflection and quiet prayer.", time: "2 weeks ago", pic: "" },
+        ],
+        visitors: ["Father Marco", "Celia Vega", "Pedro Navarro"]
+    },
+    {
+        id: 4, name: "Pineapple Resort", barangay: "Bagasbas", street: "Bagasbas Beach Road",
+        type: "Accommodation", thumb: "uploads/spots/21_pineapple-resort.jpg",
+        highlights: "Beachfront resort with comfortable rooms and great amenities right beside Bagasbas Beach.",
+        activities: "Swimming, relaxation, surfing lessons available, beachside dining.",
+        dateEstablished: "2010",
+        feedbackCount: 20, visitorCount: 65,
+        reactions: { Happy: 11, Smile: 6, Neutral: 2, Snub: 1, Angry: 0 },
+        feedbacks: [
+            { user: "Kim Lee", emoji: "😃", msg: "Great location right on the beach. Rooms are clean and staff are very accommodating.", time: "4 days ago", pic: "" },
+            { user: "Sarah Maximo", emoji: "🙂", msg: "Good resort for the price. Breakfast could be better but overall satisfied.", time: "1 week ago", pic: "" },
+        ],
+        visitors: ["Kim Lee", "Sarah Maximo", "Tony Cruz", "Mia Santos"]
+    },
+    {
+        id: 5, name: "Nathaniel Hotel", barangay: "Barangay III", street: "J.P. Rizal Street",
+        type: "Accommodation", thumb: "uploads/spots/22_nathaniel-hotel.webp",
+        highlights: "Well-known hotel in the heart of Daet offering comfortable rooms and convenient access to the town center.",
+        activities: "Business travel, leisure, dining, event hosting.",
+        dateEstablished: "2005",
+        feedbackCount: 12, visitorCount: 48,
+        reactions: { Happy: 7, Smile: 3, Neutral: 1, Snub: 1, Angry: 0 },
+        feedbacks: [
+            { user: "Ben Torres", emoji: "😃", msg: "Very convenient location. Clean rooms and friendly staff. Would recommend!", time: "6 days ago", pic: "" },
+        ],
+        visitors: ["Ben Torres", "Lily Cheng", "Mark Ong"]
+    },
+    {
+        id: 6, name: "Chef Tiu's Signature", barangay: "Barangay II", street: "Vinzons Avenue",
+        type: "Restaurant", thumb: "uploads/spots/23_chef-tius-signature.webp",
+        highlights: "Popular restaurant serving signature Filipino dishes and local Daet specialties.",
+        activities: "Dining, food tasting, group meals, celebrating special occasions.",
+        dateEstablished: "2015",
+        feedbackCount: 31, visitorCount: 155,
+        reactions: { Happy: 20, Smile: 7, Neutral: 3, Snub: 1, Angry: 0 },
+        feedbacks: [
+            { user: "Donna Cruz", emoji: "😃", msg: "Best restaurant in Daet! The laing and bicol express are absolutely amazing.", time: "1 day ago", pic: "" },
+            { user: "Mark Bautista", emoji: "😃", msg: "Great food and ambiance. Perfect for family gatherings. Highly recommended!", time: "3 days ago", pic: "" },
+            { user: "Nina Lopez", emoji: "🙂", msg: "Good food but a bit pricey. Still worth it for special occasions.", time: "1 week ago", pic: "" },
+        ],
+        visitors: ["Donna Cruz", "Mark Bautista", "Nina Lopez", "Carlo Sy", "Grace Tan", "Ramon Dela Rosa"]
+    }
+];
+
+let currentSpot = spots[0];
+let currentSection = 'feedback';
+let selectedReaction = null;
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+
+function renderSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const btn = sidebar.querySelector('.see-more-btn');
+    sidebar.innerHTML = '';
+    sidebar.appendChild(btn);
+
+    spots.slice(0, 5).forEach((spot, i) => {
+        const img = document.createElement('img');
+        img.src = spot.thumb;
+        img.alt = spot.name;
+        img.title = spot.name;
+        img.style.cssText = 'width:90%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; margin-bottom:10px; cursor:pointer; filter:grayscale(100%); transition:all 0.3s; border:2px solid transparent;';
+        if (i === 0) {
+            img.style.filter = 'grayscale(0%)';
+            img.style.border = '2px solid #007BFF';
+        }
+        img.addEventListener('click', () => selectSpot(spot, img));
+        sidebar.insertBefore(img, btn);
+    });
+}
+
+function selectSpot(spot, imgEl) {
+    currentSpot = spot;
+
+    // Update sidebar highlight
+    document.querySelectorAll('#sidebar img').forEach(i => {
+        i.style.filter = 'grayscale(100%)';
+        i.style.border = '2px solid transparent';
+    });
+    if (imgEl) {
+        imgEl.style.filter = 'grayscale(0%)';
+        imgEl.style.border = '2px solid #007BFF';
+    }
+
+    // Update main display
+    document.getElementById('main-display-img').src = spot.thumb;
+    document.getElementById('image-title').textContent = spot.name;
+
+    // Update stats
+    const total = Object.values(spot.reactions).reduce((a,b) => a+b, 0);
+    const topEmoji = Object.entries(spot.reactions).sort((a,b)=>b[1]-a[1])[0];
+    const emojiMap = { Happy:'😃', Smile:'🙂', Neutral:'😐', Snub:'😒', Angry:'😡' };
+    const topPct = total > 0 ? Math.round(topEmoji[1]/total*100) : 0;
+
+    document.querySelector('.feedbacks-count').textContent = spot.feedbackCount;
+    document.querySelector('.emoji-icon').textContent = emojiMap[topEmoji[0]];
+    document.querySelector('.reaction-percent').textContent = topPct + '%';
+    document.querySelector('.visitors-count').textContent = spot.visitorCount;
+
+    // Re-render info panel
+    renderInfoPanel(currentSection);
+}
+
+function renderInfoPanel(section) {
+    const panel = document.getElementById('info-content');
+    const title = document.getElementById('info-title');
+    const emojiMap = { Happy:'😃', Smile:'🙂', Neutral:'😐', Snub:'😒', Angry:'😡' };
+
+    if (section === 'feedback') {
+        title.textContent = 'Feedback';
+        const total = Object.values(currentSpot.reactions).reduce((a,b)=>a+b,0);
+        let html = '<div class="emoji-summary-row">';
+        Object.entries(currentSpot.reactions).forEach(([k,v]) => {
+            const pct = total > 0 ? Math.round(v/total*100) : 0;
+            html += `<div class="emoji-summary-item">${emojiMap[k]} <span>${v} (${pct}%)</span></div>`;
+        });
+        html += '</div><div class="section-heading">Recent Feedback</div><div class="feedback-list">';
+        currentSpot.feedbacks.forEach(f => {
+            html += `<div class="feedback-item">
+                <div class="feedback-header">
+                    <img src="media/default-profile.jpg" class="feedback-profile-pic" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23ddd%22/></svg>'">
+                    <span class="feedback-username">${f.user}</span>
+                    <span class="feedback-reaction-emoji">${f.emoji}</span>
+                </div>
+                <p class="feedback-message">${f.msg}</p>
+                <div class="feedback-footer"><span class="feedback-timestamp">${f.time}</span></div>
+            </div>`;
+        });
+        html += '</div>';
+        panel.innerHTML = html;
+
+    } else if (section === 'emoji') {
+        title.textContent = 'Reaction Summary';
+        const total = Object.values(currentSpot.reactions).reduce((a,b)=>a+b,0);
+        let html = '<div class="section-heading">Total Reactions: ' + total + '</div>';
+        Object.entries(currentSpot.reactions).forEach(([k,v]) => {
+            const pct = total > 0 ? Math.round(v/total*100) : 0;
+            const width = pct;
+            html += `<div style="margin-bottom:14px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                    <span style="font-size:1.5rem;">${emojiMap[k]}</span>
+                    <span style="font-weight:600; color:#333;">${k}</span>
+                    <span style="margin-left:auto; color:#007BFF; font-weight:600;">${v} (${pct}%)</span>
+                </div>
+                <div style="background:#eee; border-radius:10px; height:10px; overflow:hidden;">
+                    <div style="background:#007BFF; height:100%; width:${width}%; border-radius:10px; transition:width 0.5s ease;"></div>
+                </div>
+            </div>`;
+        });
+        panel.innerHTML = html;
+
+    } else if (section === 'location') {
+        title.textContent = 'Visitors (' + currentSpot.visitorCount + ')';
+        let html = '<div class="section-heading">Recent Visitors</div><div class="visitors-list">';
+        currentSpot.visitors.forEach(v => {
+            html += `<div class="visitor-item">
+                <img src="media/default-profile.jpg" class="visitor-profile-pic" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23ddd%22/></svg>'">
+                <span class="visitor-username">${v}</span>
+            </div>`;
+        });
+        html += '</div>';
+        html += `<div style="margin-top:14px; padding:12px; background:#f0f7ff; border-radius:8px; font-size:0.88rem; color:#555;">
+            📍 <strong>${currentSpot.barangay}</strong>, ${currentSpot.street}, Daet, Camarines Norte
+        </div>`;
+        panel.innerHTML = html;
+
+    } else if (section === 'info') {
+        title.textContent = currentSpot.name;
+        panel.innerHTML = `
+            <div class="spot-info-block"><strong>📍 Location</strong><p>${currentSpot.street}, ${currentSpot.barangay}, Daet, Camarines Norte</p></div>
+            <div class="spot-info-block"><strong>🏷️ Type</strong><p>${currentSpot.type}</p></div>
+            <div class="spot-info-block"><strong>📅 Established</strong><p>${currentSpot.dateEstablished}</p></div>
+            <div class="spot-info-block"><strong>✨ Highlights</strong><p>${currentSpot.highlights}</p></div>
+            <div class="spot-info-block"><strong>🎯 Activities</strong><p>${currentSpot.activities}</p></div>
+        `;
+    }
+}
+
+function renderSeeMoreGrid() {
+    const grid = document.getElementById('spots-grid');
+    grid.innerHTML = `<div class="spot-item" id="add-spot-trigger" style="cursor:pointer;">
+        <div class="add-spot-btn">+</div>
+        <span style="font-size:0.85rem; color:#007BFF; font-weight:600;">Add New Spot</span>
+    </div>`;
+    
+    spots.forEach(spot => {
+        const div = document.createElement('div');
+        div.className = 'spot-item';
+        div.innerHTML = `
+            <img src="${spot.thumb}" class="spot-thumb" alt="${spot.name}">
+            <span style="font-size:0.85rem; font-weight:600; text-align:center;">${spot.name}</span>
+            <span style="font-size:0.75rem; color:#777;">${spot.type}</span>
+        `;
+        div.addEventListener('click', () => {
+            selectSpotFromModal(spot);
+            document.getElementById('see-more-modal').classList.add('hidden');
+        });
+        grid.appendChild(div);
+    });
+
+    document.getElementById('add-spot-trigger').addEventListener('click', () => {
+        document.getElementById('see-more-modal').classList.add('hidden');
+        document.getElementById('add-spot-modal').classList.remove('hidden');
+    });
+}
+
+function selectSpotFromModal(spot) {
+    selectSpot(spot, null);
+    // Also update sidebar selection if spot is there
+    document.querySelectorAll('#sidebar img').forEach(img => {
+        img.style.filter = 'grayscale(100%)';
+        img.style.border = '2px solid transparent';
+        if (img.title === spot.name) {
+            img.style.filter = 'grayscale(0%)';
+            img.style.border = '2px solid #007BFF';
+        }
+    });
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ============================================================
+// FORM HANDLERS (demo only)
+// ============================================================
+function handleLogin(e) {
+    e.preventDefault();
+    document.getElementById('auth-modal').classList.add('hidden');
+    document.querySelector('.profile-icon').textContent = '😊';
+    showToast('✅ Logged in as Demo User');
+}
+function handleSignup(e) {
+    e.preventDefault();
+    document.getElementById('auth-modal').classList.add('hidden');
+    showToast('✅ Account created! (Demo mode)');
+}
+function handleFeedbackSubmit(e) {
+    e.preventDefault();
+    document.getElementById('feedback-modal').classList.add('hidden');
+    document.getElementById('feedback-form').reset();
+    selectedReaction = null;
+    document.querySelectorAll('.reaction-btn').forEach(b => b.classList.remove('selected'));
+    showToast('✅ Feedback submitted! (Demo mode — not saved)');
+}
+function handleReportSubmit(e) {
+    e.preventDefault();
+    document.getElementById('report-modal').classList.add('hidden');
+    showToast('✅ Report submitted! (Demo mode — not saved)');
+}
+function handleAddSpot(e) {
+    e.preventDefault();
+    document.getElementById('add-spot-modal').classList.add('hidden');
+    showToast('✅ Spot added! (Demo mode — not saved)');
+}
+
+// ============================================================
+// EVENT LISTENERS
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+    renderSidebar();
+    renderInfoPanel('feedback');
+
+    // Info item clicks
+    document.querySelectorAll('.info-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.info-item').forEach(i => i.classList.remove('selected'));
+            this.classList.add('selected');
+            currentSection = this.dataset.section;
+            renderInfoPanel(currentSection);
+        });
+    });
+
+    // Profile icon → show auth or profile modal
+    document.getElementById('profile-icon').addEventListener('click', () => {
+        document.getElementById('user-profile-modal').classList.remove('hidden');
+    });
+
+    // Report icon
+    document.getElementById('report-icon').addEventListener('click', () => {
+        document.getElementById('report-modal').classList.remove('hidden');
+    });
+
+    // See more button
+    document.getElementById('see-more-btn').addEventListener('click', () => {
+        renderSeeMoreGrid();
+        document.getElementById('see-more-modal').classList.remove('hidden');
+    });
+
+    // Emoji bottom bar → open feedback modal
+    document.querySelectorAll('.emoji-container .emoji-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const reaction = this.dataset.reaction;
+            document.getElementById('feedback-modal').classList.remove('hidden');
+            document.querySelectorAll('.reaction-btn').forEach(b => {
+                b.classList.toggle('selected', b.dataset.reaction === reaction);
+            });
+            selectedReaction = reaction;
+        });
+    });
+
+    // Feedback modal reaction btns
+    document.querySelectorAll('.reaction-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.reaction-btn').forEach(b => b.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedReaction = this.dataset.reaction;
+        });
+    });
+
+    // Close buttons
+    document.getElementById('feedback-close').addEventListener('click', () => {
+        document.getElementById('feedback-modal').classList.add('hidden');
+    });
+    document.getElementById('report-close').addEventListener('click', () => {
+        document.getElementById('report-modal').classList.add('hidden');
+    });
+    document.getElementById('see-more-close').addEventListener('click', () => {
+        document.getElementById('see-more-modal').classList.add('hidden');
+    });
+    document.getElementById('user-profile-close-btn').addEventListener('click', () => {
+        document.getElementById('user-profile-modal').classList.add('hidden');
+    });
+    document.getElementById('add-spot-close').addEventListener('click', () => {
+        document.getElementById('add-spot-modal').classList.add('hidden');
+    });
+
+    // Click outside modal to close
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) this.classList.add('hidden');
+        });
+    });
+
+    // Signup/login toggle
+    document.getElementById('signup-link').addEventListener('click', () => {
+        document.getElementById('login-form').classList.add('hidden');
+        document.getElementById('signup-form').classList.remove('hidden');
+    });
+    document.getElementById('login-link').addEventListener('click', () => {
+        document.getElementById('signup-form').classList.add('hidden');
+        document.getElementById('login-form').classList.remove('hidden');
+    });
+
+    // Profile tabs
+    document.querySelectorAll('.profile-tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.profile-tab-btn').forEach(b => b.classList.remove('selected'));
+            this.classList.add('selected');
+            const tab = this.dataset.tab;
+            document.getElementById('profile-details-tab').classList.toggle('hidden', tab !== 'details');
+            document.getElementById('profile-stats-tab').classList.toggle('hidden', tab !== 'stats');
+            document.getElementById('profile-security-tab').classList.toggle('hidden', tab !== 'security');
+        });
+    });
+
+    // See more filter/search
+    document.getElementById('spot-search-input').addEventListener('input', filterSpots);
+    document.getElementById('spot-type-filter').addEventListener('change', filterSpots);
+
+    // Title hover animation
+    const dynamicTitleSpan = document.getElementById('dynamicTitle');
+    const fullTitle = "Daet Tourism Feedback and Sentiment Analysis Emoji Based System";
+    const initialTitle = "DT-EmoSys";
+    const logoDiv = document.getElementById('logo-hover-area');
+    let animTimeout = null;
+    dynamicTitleSpan.classList.add('active');
+
+    function animateTitle(newText) {
+        if (animTimeout) clearTimeout(animTimeout);
+        dynamicTitleSpan.classList.remove('active');
+        dynamicTitleSpan.classList.add('hidden-end');
+        animTimeout = setTimeout(() => {
+            dynamicTitleSpan.textContent = newText;
+            dynamicTitleSpan.classList.remove('hidden-end');
+            dynamicTitleSpan.classList.add('hidden-start');
+            void dynamicTitleSpan.offsetWidth;
+            dynamicTitleSpan.classList.remove('hidden-start');
+            dynamicTitleSpan.classList.add('active');
+        }, 300);
+    }
+    logoDiv.addEventListener('mouseenter', () => animateTitle(fullTitle));
+    logoDiv.addEventListener('mouseleave', () => animateTitle(initialTitle));
+
+    // Search-in-see-more: spot search input filter
+    function filterSpots() {
+        const query = document.getElementById('spot-search-input').value.toLowerCase();
+        const type = document.getElementById('spot-type-filter').value;
+        const items = document.querySelectorAll('#spots-grid .spot-item:not(#add-spot-trigger)');
+        items.forEach(item => {
+            const name = item.querySelector('span')?.textContent.toLowerCase() || '';
+            const spotType = item.querySelectorAll('span')[1]?.textContent || '';
+            const matchName = name.includes(query);
+            const matchType = type === '' || spotType === type;
+            item.style.display = (matchName && matchType) ? '' : 'none';
+        });
+    }
+});
+</script>
+</body>
+</html>
